@@ -1,12 +1,14 @@
-﻿using DataAccess.DomainModel.QueryParams;
+﻿using CommunityToolkit.Mvvm.Input;
+using DataAccess.DomainModel.QueryParams;
 using DataAccess.Dtos;
 using PharmaStoreInventory.Helpers;
 using PharmaStoreInventory.Models;
 using PharmaStoreInventory.Services;
+using PharmaStoreInventory.Views;
 using System.Windows.Input;
 namespace PharmaStoreInventory.ViewModels;
 
-public class AllStockViewModel : BaseViewModel
+public partial class AllStockViewModel : BaseViewModel
 {
     //###########*Fields*###############
     #region Private Fields
@@ -77,7 +79,7 @@ public class AllStockViewModel : BaseViewModel
 
     //############*Commands*############
     #region Commands
-    public ICommand SearchBoxTypingCommand => new Command<string>(SearchBoxTyping);
+    //public ICommand SearchBoxTypingCommand => new Command<string>(SearchBoxTyping);
     public ICommand StoreSelectionChangedCommand => new Command<SortModel>(StoreSelectionChanged);
     public ICommand HasExpiryFilterSelectionChangedCommand => new Command<HasExpiryModel>(HasExpiryFilterSelectionChanged);
     public ICommand FiltersCommand => new Command(ExecuteFilters);
@@ -134,7 +136,8 @@ public class AllStockViewModel : BaseViewModel
 
     //#########*ExecuteMethods*#########
     #region Exectue Methods
-    private async void SearchBoxTyping(string text)
+    [RelayCommand]
+    public async Task SearchBoxTyping(string text)
     {
         try
         {
@@ -143,7 +146,23 @@ public class AllStockViewModel : BaseViewModel
                 ProductQueryParam.Text = string.Empty;
                 return;
             }
-            await GetFromSearch(text);
+
+            var barcode = ExtractBarcode(text);
+            if (!string.IsNullOrEmpty(barcode))
+            {
+                MainThread.BeginInvokeOnMainThread(async () =>
+                {
+                    await Application.Current.MainPage.Navigation.PushAsync(new PickingView(barcode), true);
+                });
+
+                //await Alerts.DisplaySnackBar("barcode: " + barcode);
+            }
+            else
+            {
+                await GetFromSearch(text);
+            }
+
+
             ActivityIndicatorRunning = false;
         }
         catch (Exception ex)
@@ -215,4 +234,18 @@ public class AllStockViewModel : BaseViewModel
 
     }
     #endregion
+
+
+    private string? ExtractBarcode(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return null;
+
+        if (!input.Contains('-') && !input.Contains('$'))
+            return null;
+
+        string[] words = input.Split('-', '$');
+        return words.Length > 0 ? words[0] : null;
+    }
+
 }

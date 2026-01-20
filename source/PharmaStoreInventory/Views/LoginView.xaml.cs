@@ -192,8 +192,8 @@ public partial class LoginView : ContentPage
     {
         if (AppValues.IsDevelopment)
         {
-            email.SetInputText("mofawzyhelal@gmail.com");
-            password.SetInputText("123");
+            email.SetInputText("mohamedfawzy732@gmail.com");
+            password.SetInputText("123456");
         }
     }
     #endregion

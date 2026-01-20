@@ -11,6 +11,12 @@ public partial class AllStockView : ContentPage
         InitializeComponent();
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        searchBoxTemplate.Text = string.Empty;
+    }
+
     protected override bool OnBackButtonPressed()
     {
         var vm = BindingContext as AllStockViewModel;
